@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Company Control Panel</title>
+    <style>
+        body { font-family: monospace; background: #0d1117; color: #0f0; padding: 20px; }
+        h1 { color: #58a6ff; }
+        input { width: 75%; padding: 12px; font-size: 16px; background: #161b22; color: #0f0; border: 1px solid #30363d; }
+        button { padding: 12px 25px; font-size: 16px; background: #238636; color: white; border: none; cursor: pointer; }
+        button:hover { background: #2ea043; }
+        #output { background: #010409; padding: 15px; height: 60vh; overflow-y: scroll; white-space: pre-wrap; border: 1px solid #30363d; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <h1>🌐 Company Control - Web Command Panel</h1>
+    <p>Server: <strong>https://obscure-tribble-4jxgr974wrp5fv64-5000.app.github.dev/</strong></p>
+    
+    <input type="text" id="cmd" placeholder="Enter command (whoami, pwd, ls, dir, etc.)" onkeypress="if(event.key==='Enter') sendCmd()">
+    <button onclick="sendCmd()">Send Command</button>
+    
+    <div id="output"></div>
+
+    <script>
+        async function sendCmd() {
+            const input = document.getElementById('cmd');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+
+            const res = await fetch('/send_cmd', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: 'command=' + encodeURIComponent(cmd)
+            });
+            
+            const data = await res.json();
+            const out = document.getElementById('output');
+            out.innerHTML += `<strong>&gt; ${cmd}</strong><br>${data.output}<br><br>`;
+            out.scrollTop = out.scrollHeight;
+            input.value = '';
+        }
+    </script>
+</body>
+</html>
